@@ -1,0 +1,274 @@
+<html>
+        <head><title>Downloaded HTML</title></head>
+        <body>
+            <pre style="white-space: pre-wrap; word-wrap: break-word;"><!DOCTYPE html>
+
+
+    #inputArea {
+      margin-top: 10px;
+    }
+
+
+    input {
+      padding: 8px;
+      border: 2px solid hotpink;
+      border-radius: 10px;
+      width: 60%;
+    }
+
+
+    button {
+      padding: 8px 15px;
+      background: hotpink;
+      border: none;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+
+    button:hover {
+      background: deeppink;
+    }
+
+
+    .msg {
+      margin: 5px 0;
+    }
+
+
+    .username {
+      color: blue;
+      font-weight: bold;
+    }
+
+
+    marquee {
+      color: purple;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+
+  <h1>✨ Y2K Chat Room ✨</h1>
+  <marquee>Welcome!!! Add me on AIM 💿💖 ~ *~* Stay groovy *~*</marquee>
+
+
+  <div id="chatbox"></div>
+
+
+  <div id="inputArea">
+    <input id="username" placeholder="screen name...">
+    <br><br>
+    <input id="message" placeholder="type ur message...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+
+  <script>
+    function sendMessage() {
+      const user = document.getElementById("username").value;
+      const msg = document.getElementById("message").value;
+
+
+      if (user === "" || msg === "") return;
+
+
+      const chatbox = document.getElementById("chatbox");
+
+
+      const messageElement = document.createElement("div");
+      messageElement.classList.add("msg");
+      messageElement.innerHTML = `<span class="username">${user}:</span> ${msg}`;
+
+
+      chatbox.appendChild(messageElement);
+      chatbox.scrollTop = chatbox.scrollHeight;
+
+
+      document.getElementById("message").value = "";
+    }
+  </script>
+
+
+</body>
+</html>
+</pre>
+        </body>
+    </html>
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Y2K AIM Chat 💬</title>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+<style>
+body {
+  background: linear-gradient(#ffccff, #ccffff);
+  font-family: "Comic Sans MS", cursive;
+  text-align: center;
+  cursor: url('https://cur.cursors-4u.net/cursors/cur-2/cur116.cur'), auto;
+}
+
+h1 {
+  color: hotpink;
+  text-shadow: 2px 2px yellow;
+}
+
+#chatbox {
+  width: 80%;
+  max-width: 500px;
+  height: 300px;
+  margin: auto;
+  border: 4px ridge hotpink;
+  background: white;
+  overflow-y: scroll;
+  padding: 10px;
+  text-align: left;
+}
+
+input, select {
+  padding: 8px;
+  border: 2px solid hotpink;
+  border-radius: 10px;
+  margin: 5px;
+}
+
+button {
+  padding: 8px 15px;
+  background: hotpink;
+  border: none;
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.msg { margin: 5px 0; }
+.username { font-weight: bold; }
+
+.sparkle {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  background: pink;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: fade 1s linear forwards;
+}
+
+@keyframes fade {
+  to { opacity: 0; transform: translateY(-10px); }
+}
+</style>
+</head>
+<body>
+
+<h1>✨ AIM Y2K Chat ✨</h1>
+<marquee>add me!! brb ttyl 💖</marquee>
+
+<audio autoplay loop>
+  <source src="https://files.catbox.moe/8f3v9v.mp3" type="audio/mpeg">
+</audio>
+
+<div>
+  <input id="username" placeholder="screen name">
+  <select id="avatar">
+    <option>💖</option>
+    <option>🌸</option>
+    <option>💿</option>
+    <option>🦋</option>
+  </select>
+</div>
+
+<div id="chatbox"></div>
+
+<input id="message" placeholder="type message">
+<select id="recipient">
+  <option value="all">Everyone</option>
+</select>
+<button onclick="sendMessage()">Send</button>
+
+<script>
+// FIREBASE CONFIG (replace with your own)
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT.firebaseio.com",
+  projectId: "YOUR_PROJECT",
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+function sendMessage() {
+  const user = document.getElementById("username").value;
+  const msg = document.getElementById("message").value;
+  const avatar = document.getElementById("avatar").value;
+  const to = document.getElementById("recipient").value;
+
+  if (!user || !msg) return;
+
+  db.ref("messages").push({ user, msg, avatar, to });
+  document.getElementById("message").value = "";
+}
+
+// RECEIVE MESSAGES
+const chatbox = document.getElementById("chatbox");
+
+db.ref("messages").on("child_added", snapshot => {
+  const data = snapshot.val();
+
+  const currentUser = document.getElementById("username").value;
+
+  if (data.to !== "all" && data.to !== currentUser && data.user !== currentUser) return;
+
+  const div = document.createElement("div");
+  div.classList.add("msg");
+
+  div.innerHTML = `${data.avatar} <span class="username">${data.user}:</span> ${data.msg}`;
+
+  chatbox.appendChild(div);
+  chatbox.scrollTop = chatbox.scrollHeight;
+});
+
+// TRACK USERS
+const usersRef = db.ref("users");
+
+document.getElementById("username").addEventListener("change", () => {
+  const user = document.getElementById("username").value;
+  if (!user) return;
+  usersRef.child(user).set(true);
+});
+
+usersRef.on("value", snapshot => {
+  const users = snapshot.val();
+  const select = document.getElementById("recipient");
+
+  select.innerHTML = '<option value="all">Everyone</option>';
+
+  for (let user in users) {
+    select.innerHTML += `<option value="${user}">${user}</option>`;
+  }
+});
+
+// SPARKLE CURSOR
+document.addEventListener("mousemove", e => {
+  const sparkle = document.createElement("div");
+  sparkle.className = "sparkle";
+  sparkle.style.left = e.pageX + "px";
+  sparkle.style.top = e.pageY + "px";
+  document.body.appendChild(sparkle);
+
+  setTimeout(() => sparkle.remove(), 1000);
+});
+</script>
+
+</body>
+</html>
